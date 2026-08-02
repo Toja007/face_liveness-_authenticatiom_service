@@ -20,7 +20,7 @@ router = APIRouter()
 @router.post("/register")
 async def register(
     user_id: str = Form(...),
-    image: UploadFile = File(...),
+    selfie: UploadFile = File(...),
     repository: PostgresEmbeddingRepository = Depends(get_repository),
 ):
     
@@ -30,7 +30,7 @@ async def register(
 
     print("2. running Pipeline")
 
-    context = await orchestrator.process(image)
+    context = await orchestrator.process(selfie)
 
     print("3. Pipeline fininshed")
 

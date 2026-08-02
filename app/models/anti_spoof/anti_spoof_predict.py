@@ -61,12 +61,7 @@ class AntiSpoofPredict:
             cropper: CropImage instance
         """
 
-        print("Image dtype:", image.dtype)
-        print("Image shape:", image.shape)
-
-        print("Pixel [0,0]:", image[0,0])
-        print("Pixel [200,200]:", image[200,200])
-        print("Pixel [500,300]:", image[500,300])
+    
 
         # Load model
         model = model_manager.load_antispoof_model(model_path)
