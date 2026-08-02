@@ -10,563 +10,411 @@ This project performs secure biometric authentication by extracting facial embed
 
 - Face Registration
 - Face Authentication
-- Face Detection
+- Automatic Face Detection
 - Face Alignment
-- Face Embedding Extraction
-- Anti-Spoof Detection
+- 512-Dimensional Face Embedding Extraction
 - Cosine Similarity Verification
-- PostgreSQL Embedding Storage
+- Secure Embedding Storage
+- Anti-Spoof (Liveness Detection)
+
+### Frontend Experience
+
+- React Web Application
+- Apple Face ID Inspired UI
+- Automatic Camera Activation
+- Hands-Free Face Capture
+- Automatic Registration
+- Automatic Authentication
+- Live Camera Preview
+- Registration/Login Mode Switching
+- Retry Countdown After Multiple Failed Attempts
+- Visual Authentication Feedback
+
+### Backend
+
+- FastAPI REST API
 - Clean Architecture
+- Service Layer
 - Repository Pattern
 - Dependency Injection
-- RESTful API
+- PostgreSQL
 - Swagger Documentation
-- Docker Ready (Future)
-- pgvector Support (Planned)
+- Structured Exception Handling
+- Modular Face Processing Pipeline
 
 ---
 
-# Architecture
+# Technology Stack
 
-The application follows **Clean Architecture (Domain-Driven Design)** to ensure scalability, maintainability, and testability.
+## Backend
 
-```
-Client
-    │
-    ▼
-FastAPI API
-    │
-    ▼
-Orchestrators
-    │
-    ▼
-Face Processing Pipeline
-    │
-    ▼
-Application Services
-    │
-    ▼
-Repositories
-    │
-    ▼
-PostgreSQL
-```
-
-Business logic is completely isolated from the framework and database implementation.
-
----
-
-# Project Structure
-
-```
-app/
-
-├── api/
-│   └── routes/
-│
-├── database/
-│   ├── models.py
-│   ├── session.py
-│   └── base.py
-│
-├── domain/
-│
-├── engines/
-│
-├── exceptions/
-│
-├── repositories/
-│
-├── services/
-│   ├── authentication/
-│   ├── registration/
-│   ├── verification/
-│   └── face_pipeline.py
-│
-├── utils/
-│
-└── main.py
-```
-
----
-
-# Registration Flow
-
-```
-POST /register
-
-        │
-        ▼
-
-Receive Image
-
-        │
-        ▼
-
-Face Detection
-
-        │
-        ▼
-
-Face Alignment
-
-        │
-        ▼
-
-Anti-Spoof Detection
-
-        │
-        ▼
-
-Embedding Extraction
-(InsightFace)
-
-        │
-        ▼
-
-Registration Service
-
-        │
-        ▼
-
-Check User Exists
-
-        │
-        ▼
-
-Store Embedding
-
-        │
-        ▼
-
-PostgreSQL
-```
-
----
-
-# Authentication Flow
-
-```
-POST /authenticate
-
-        │
-        ▼
-
-Receive Image
-
-        │
-        ▼
-
-Face Detection
-
-        │
-        ▼
-
-Face Alignment
-
-        │
-        ▼
-
-Anti-Spoof Detection
-
-        │
-        ▼
-
-Embedding Extraction
-
-        │
-        ▼
-
-Load Stored Embedding
-
-        │
-        ▼
-
-Cosine Similarity
-
-        │
-        ▼
-
-Authentication Result
-```
-
----
-
-# Face Pipeline
-
-Every incoming image passes through the same processing pipeline.
-
-```
-Image
-
-↓
-
-Decode Image
-
-↓
-
-Face Detection
-
-↓
-
-Face Alignment
-
-↓
-
-Anti-Spoof Detection
-
-↓
-
-Embedding Extraction
-
-↓
-
-FaceContext
-```
-
-The generated **FaceContext** object contains
-
-- Original Image
-- Detected Face
-- Bounding Box
-- Face Embedding
-- Verification Result
-
----
-
-# API Endpoints
-
-## Health Check
-
-```
-GET /health
-```
-
-Response
-
-```json
-{
-    "status": "ok"
-}
-```
-
----
-
-## Register User
-
-```
-POST /register
-```
-
-Request
-
-```
-multipart/form-data
-
-user_id
-selfie
-```
-
-Example Response
-
-```json
-{
-    "message":"User registered successfully."
-}
-```
-
----
-
-## Authenticate User
-
-```
-POST /authenticate
-```
-
-Request
-
-```
-multipart/form-data
-
-user_id
-selfie
-```
-
-Example Response
-
-```json
-{
-    "authenticated": true,
-    "similarity": 0.87
-}
-```
-
----
-
-# Database
-
-Current implementation uses PostgreSQL.
-
-Table
-
-```
-user_embeddings
-```
-
-Columns
-
-| Column | Type |
-|---------|------|
-| user_id | VARCHAR |
-| embedding | Vector (512 floats) |
-| created_at | Timestamp |
-
-Currently the embeddings are stored as float arrays using SQLAlchemy.
-
-Future versions will migrate to **pgvector** for native vector search and indexing.
-
----
-
-# Verification
-
-The verification engine performs
-
-```
-Probe Embedding
-
-        +
-
-Stored Embedding
-
-        │
-
-Cosine Similarity
-
-        │
-
-Threshold Comparison
-
-        │
-
-Matched / Not Matched
-```
-
-The similarity score is returned together with the authentication decision.
-
----
-
-# Error Handling
-
-Possible API errors
-
-- User already exists
-- User not registered
-- Face not detected
-- Multiple faces detected
-- Spoof attack detected
-- Face verification failed
-- Invalid image
-
----
-
-# Technologies
-
-- Python
+- Python 3.11
 - FastAPI
 - SQLAlchemy
 - PostgreSQL
-- NumPy
+- Psycopg
 - OpenCV
+- NumPy
 - InsightFace
 - ONNX Runtime
-- Swagger UI
 
----
+## Frontend
 
-# Design Principles
+- React
+- Vite
+- react-webcam
+- JavaScript
+- HTML5
+- CSS3
 
-The project follows
+## AI Models
 
-- Clean Architecture
-- Repository Pattern
-- Dependency Injection
-- Domain Models
-- Service Layer
-- Orchestrators
-- Separation of Concerns
-- Single Responsibility Principle
+- Buffalo_L (InsightFace)
+- RetinaFace
+- MiniFASNetV1SE
+- MiniFASNetV2
+- Silent Face Anti-Spoofing
 
----
 
-# Mobile Application Workflow
+# Architecture
 
-Although Swagger accepts uploaded images for testing, the intended production workflow is entirely camera-based.
+Face Authentication Service
 
-### Registration
+│
+├── app/
+│
+│   ├── api/
+│   │     └── routes/
+│   │
+│   ├── database/
+│   │
+│   ├── domain/
+│   │
+│   ├── engines/
+│   │
+│   ├── exceptions/
+│   │
+│   ├── repositories/
+│   │
+│   ├── services/
+│   │      ├── authentication/
+│   │      ├── registration/
+│   │      ├── verification/
+│   │      └── face_pipeline.py
+│   │
+│   ├── models/
+│   │      └── anti_spoof/
+│   │
+│   └── main.py
+│
+├── frontend/
+│      ├── src/
+│      ├── public/
+│      ├── package.json
+│      └── vite.config.js
+│
+├── requirements.txt
+├── .env.example
+├── README.md
+└── create_tables.py
 
-```
-Open App
 
-↓
 
-Tap Register
+# Frontend Workflow
 
-↓
+User Opens Web Application
 
-Camera Opens
+        │
 
-↓
+        ▼
 
-Live Face Capture
+Choose
 
-↓
+Register
 
-POST /register
+or
 
-↓
+Authenticate
 
-Embedding Stored
-```
+        │
 
-### Authentication
+        ▼
 
-```
-Open App
+Enter User ID
 
-↓
+        │
 
-Tap Login
+        ▼
 
-↓
+Camera Opens Automatically
 
-Camera Opens
+        │
 
-↓
+        ▼
 
-Live Face Capture
+Face Detection
 
-↓
+        │
 
-POST /authenticate
+        ▼
 
-↓
+User Holds Still
+
+        │
+
+        ▼
+
+Automatic Capture
+
+        │
+
+        ▼
+
+POST Request
+
+        │
+
+        ▼
+
+FastAPI Backend
+
+        │
+
+        ▼
 
 Authentication Result
 
-↓
+        │
 
-Access Granted
-```
+        ▼
 
-The end user never manually uploads images. The mobile application captures a frame from the device camera and sends it securely to the API.
+Success / Failure
 
 ---
 
-# Future Improvements
+# Security
 
-- pgvector support
-- JWT Authentication
-- Refresh Tokens
-- Liveness Challenge (Blink Detection)
-- Multi-Face Enrollment
-- Embedding Encryption
+The service includes multiple security layers:
+
+- Automatic Face Detection
+- Face Alignment
+- Liveness Detection
+- Spoof Attack Prevention
+- Cosine Similarity Verification
+- Secure Embedding Storage
+- No Raw Face Images Stored
+- Separation of Business Logic
+- Exception-Based Error Handling
+
+
+# Installation
+
+Clone the repository
+
+```bash
+git clone https://github.com/Toja007/face_liveness-_authenticatiom_service.git
+
+cd face_liveness-_authenticatiom_service
+```
+
+Create virtual environment
+
+```bash
+python -m venv venv
+```
+
+Activate
+
+Windows
+
+```bash
+venv\Scripts\activate
+```
+
+Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+Create
+
+```
+.env
+```
+
+```
+DATABASE_URL=postgresql+psycopg://username:password@localhost/face_auth
+```
+
+Create database tables
+
+```bash
+python create_tables.py
+```
+
+Run FastAPI
+
+```bash
+uvicorn app.main:app --reload
+```
+
+Run Frontend
+
+```bash
+cd frontend
+
+npm install
+
+npm run dev
+```
+
+GET /health
+
+POST /register
+
+POST /authenticate
+
+
+
+
+# Demo
+
+## Registration
+
+1. Enter User ID
+
+2. Camera activates automatically
+
+3. Hold your face steady
+
+4. Liveness Detection
+
+5. Embedding Extraction
+
+6. Embedding Stored
+
+---
+
+## Authentication
+
+1. Enter User ID
+
+2. Camera activates
+
+3. Automatic Capture
+
+4. Liveness Detection
+
+5. Embedding Extraction
+
+6. Compare with Stored Embedding
+
+7. Authentication Result
+
+
+
+## Future Improvements
+
 - Docker Deployment
 - Kubernetes Deployment
-- Redis Caching
-- Rate Limiting
-- Audit Logs
-- Face Embedding Versioning
-- Monitoring with Prometheus
+- JWT Authentication
+- Refresh Tokens
+- OAuth Integration
+- Redis Cache
+- Embedding Encryption
+- GPU Inference
+- Face Tracking
+- Blink Detection
+- Head Pose Challenge
+- Audit Logging
 - CI/CD Pipeline
-- Unit Tests
-- Integration Tests
+- Prometheus Monitoring
+- Grafana Dashboard
+- Unit Testing
+- Integration Testing
+- Multi-User Sessions
 
----
 
-# Acknowledgements
+# Face Authentication Service
 
-This project builds upon several outstanding open-source projects.
+> A production-ready biometric authentication system featuring automatic Face ID-style authentication, liveness detection, facial recognition, and secure embedding storage.
 
-## InsightFace
+Built with **FastAPI**, **React**, **InsightFace**, **Silent Face Anti-Spoofing**, and **PostgreSQL**, this project demonstrates how modern computer vision and clean software architecture can be combined to deliver a secure, scalable, and user-friendly authentication solution.
 
-Face detection, alignment, and embedding extraction are powered by **InsightFace**.
+Unlike traditional authentication systems that rely solely on passwords, this application verifies both the user's identity and liveness before granting access, significantly reducing the risk of impersonation and spoofing attacks.
 
-Paper:
-
-```
-InsightFace: 2D and 3D Face Analysis Project
-```
-
-GitHub
-
-https://github.com/deepinsight/insightface
-
-Authors
-
-DeepInsight Team
-
----
-
-## Buffalo_L Model
-
-Facial embeddings are extracted using the **Buffalo_L** model distributed with InsightFace.
-
-The model provides:
-
-- Face Detection
-- Face Alignment
-- Gender & Age Estimation
-- 512-dimensional Face Embeddings
-
----
 
 ## Silent Face Anti-Spoofing
 
-Anti-spoof detection is based on the Silent Face Anti-Spoofing project.
+This project incorporates the Silent Face Anti-Spoofing framework for liveness detection.
 
-Paper
+Original implementation:
 
-```
-Silent Face Anti-Spoofing
-```
+Minivision AI Lab
 
-GitHub
+Lead Author:
+Zhuying (Minivision)
 
+GitHub:
 https://github.com/minivision-ai/Silent-Face-Anti-Spoofing
 
-Authors
+Paper:
 
-MiniVision AI Lab
+Silent Face Anti-Spoofing
 
----
+The project uses the MiniFASNetV1SE and MiniFASNetV2 models to distinguish live facial presentations from spoof attacks such as printed photographs or replayed images.
+
+All rights and ownership of the anti-spoofing models and original implementation remain with the respective authors.
+
+
+## InsightFace
+
+Face detection, facial alignment and embedding extraction are powered by InsightFace.
+
+Project:
+InsightFace: 2D and 3D Face Analysis Project
+
+Maintained by:
+DeepInsight
+
+GitHub:
+https://github.com/deepinsight/insightface
+
+Models Used
+
+- Buffalo_L
+- RetinaFace
+- ArcFace Recognition
+
+The InsightFace project and pretrained models remain the intellectual property of their respective authors.
+
 
 ## ONNX Runtime
 
-Inference is accelerated using Microsoft's ONNX Runtime.
+Inference for both the face recognition and anti-spoofing models is accelerated using Microsoft's ONNX Runtime.
 
 https://github.com/microsoft/onnxruntime
 
----
 
-# License
+## Project Credits
 
-This project is released under the MIT License.
+This project integrates several state-of-the-art open-source computer vision models. While the underlying deep learning models are provided by their respective authors, the overall software architecture, REST API, face processing pipeline, frontend experience, database integration, orchestration layer, authentication workflow, and system integration were designed and implemented for this project.
 
-Please note that the embedded third-party models retain their original licenses.
+### Developed By
 
-Refer to the respective repositories for licensing details.
+Tochukwu Umunnakwe Precious
 
----
-
-# Author
-
-**Tochukwu Umunnakwe Precious**
-
-Mechanical Engineer • Machine Learning Engineer • Computer Vision Enthusiast
+Machine Learning Engineer | Computer Vision Engineer
 
 GitHub:
 https://github.com/Toja007
 
----
 
-*"Secure, scalable, and production-ready face authentication built with modern AI and clean software architecture."*
+![Python](https://img.shields.io/badge/Python-3.11-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green)
+![React](https://img.shields.io/badge/React-19-blue)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-blue)
+![OpenCV](https://img.shields.io/badge/OpenCV-4.x-red)
+![InsightFace](https://img.shields.io/badge/InsightFace-Buffalo_L-orange)
+![License](https://img.shields.io/badge/License-MIT-yellow)
